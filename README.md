@@ -98,11 +98,5 @@ You can use the UI buttons on the web dashboard or type commands directly into t
 
 If you are forking or modifying this framework, **never commit your database or private keys to a public repository**. Ensure your `.gitignore` is properly configured to ignore `SERVER_PRIVATE_KEY.txt`, `c2_database.db`, and your `loot/` folders.
 
-```
-
-### The "Preview" Trick
-Before you hit the green **Commit changes** button, click the **Preview** tab (right next to the **Edit** tab on your screen). 
-
-If you pasted it correctly, you will instantly see the nice grey code boxes appear. Once it looks perfect in the Preview, hit Commit!
 
 ```
