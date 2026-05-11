@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats row -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-label">Active</div>
+    <div class="stat-value accent-green">{{ active }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Idle</div>
+    <div class="stat-value accent-amber">{{ idle }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Offline</div>
+    <div class="stat-value accent-red">{{ offline }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Tasks</div>
+    <div class="stat-value">{{ total_tasks }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Completed</div>
+    <div class="stat-value accent-green">{{ done_tasks }}</div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="card chart-card-sm">
+    <div class="card-head"><span>Agent Status</span></div>
+    <div class="chart-wrap-sm">
+      <canvas id="donut-chart"></canvas>
+      <div class="donut-center" id="donut-label">{{ active + idle + offline }}<small>agents</small></div>
+    </div>
+    <div class="donut-legend">
+      <span class="legend-dot" style="background:var(--green)"></span> Active ({{ active }})
+      <span class="legend-dot" style="background:var(--amber)"></span> Idle ({{ idle }})
+      <span class="legend-dot" style="background:var(--red)"></span> Offline ({{ offline }})
+    </div>
+  </div>
+
+  <!-- Bar chart: task pipeline -->
+  <div class="card chart-card-sm">
+    <div class="card-head"><span>Task Pipeline</span></div>
+    <div class="chart-wrap-sm">
+      <canvas id="bar-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Activity timeline -->
+  <div class="card chart-card-lg">
+    <div class="card-head">
+      <span>Activity Timeline</span>
+      <span class="muted small" id="timeline-update">Live</span>
+    </div>
+    <div style="padding:10px 16px 14px">
+      <canvas id="line-chart" height="90"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom row: agent list + log -->
+<div class="two-col">
+  <div class="card">
+    <div class="card-head">
+      <span>Connected Agents</span>
+      <a href="{{ url_for('agents_view') }}" class="btn-link">View all →</a>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Hostname</th><th>IP</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for aid, a in agents.items() %}
+        <tr class="agent-row"
+            oncontextmenu="showCtxMenu(event,'{{ aid }}')"
+            onclick="location.href='/agent/{{ aid }}'">
+          <td><code>{{ aid }}</code></td>
+          <td>{{ a.hostname }}</td>
+          <td class="muted">{{ a.ip }}</td>
+          <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-row">No agents connected</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span>Activity Log</span>
+      <span class="muted small">last 20 entries</span>
+    </div>
+    <div class="log-list" id="activity-log">
+      {% for entry in logs %}
+      <div class="log-entry">
+        <span class="log-time">{{ entry.time }}</span>
+        <code class="log-agent">{{ entry.agent }}</code>
+        <span class="log-cmd">{{ entry.command }}</span>
+      </div>
+      {% else %}
+      <p class="empty-row">No activity yet</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+Chart.defaults.color          = "#6b7280";
+Chart.defaults.borderColor    = "rgba(37,42,56,0.6)";
+Chart.defaults.font.family    = "'Inter','Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size      = 11;
+Chart.defaults.plugins.legend.display = false;
+
+const donut = new Chart(document.getElementById("donut-chart"), {
+  type: "doughnut",
+  data: {
+    labels:   ["Active","Idle","Offline"],
+    datasets: [{
+      data:            [{{ active }}, {{ idle }}, {{ offline }}],
+      backgroundColor: ["rgba(52,211,153,.75)","rgba(251,191,36,.75)","rgba(248,113,113,.75)"],
+      borderColor:     ["#34d399","#fbbf24","#f87171"],
+      borderWidth:     1.5,
+      hoverOffset:     4,
+    }]
+  },
+  options: {
+    cutout: "72%",
+    plugins: { tooltip: { callbacks: { label: ctx => " " + ctx.label + ": " + ctx.raw } } }
+  }
+});
+
+const bar = new Chart(document.getElementById("bar-chart"), {
+  type: "bar",
+  data: {
+    labels:   ["Total","Done","Pending","Failed"],
+    datasets: [{
+      data:            [{{ total_tasks }}, {{ done_tasks }}, {{ total_tasks - done_tasks }}, 0],
+      backgroundColor: ["rgba(124,108,242,.6)","rgba(52,211,153,.6)","rgba(96,165,250,.6)","rgba(248,113,113,.6)"],
+      borderColor:     ["#7c6cf2","#34d399","#60a5fa","#f87171"],
+      borderWidth:     1.5,
+      borderRadius:    4,
+    }]
+  },
+  options: {
+    scales: {
+      y: { beginAtZero:true, ticks: { stepSize:1 } },
+      x: { grid: { display:false } }
+    },
+    plugins: { tooltip: { callbacks: { label: ctx => " " + ctx.raw + " tasks" } } }
+  }
+});
+
+const TICKS  = 20;
+const labels = Array.from({length:TICKS}, (_,i) => "-" + (TICKS-1-i) + "s");
+const actData = Array(TICKS).fill(0);
+
+const line = new Chart(document.getElementById("line-chart"), {
+  type: "line",
+  data: {
+    labels,
+    datasets: [{
+      label:           "commands/s",
+      data:            [...actData],
+      borderColor:     "#7c6cf2",
+      backgroundColor: "rgba(124,108,242,.08)",
+      borderWidth:     2,
+      pointRadius:     0,
+      tension:         0.4,
+      fill:            true,
+    }]
+  },
+  options: {
+    animation:  false,
+    scales: {
+      y: { beginAtZero:true, ticks:{ stepSize:1 } },
+      x: { ticks:{ maxRotation:0, autoSkip:true, maxTicksLimit:8 } }
+    }
+  }
+});
+
+let prevLogLen = {{ logs|length }};
+
+function refreshStats() {
+  fetch("/api/stats").then(r => r.json()).then(d => {
+    donut.data.datasets[0].data = [d.active, d.idle, d.offline];
+    donut.update("none");
+    document.getElementById("donut-label").innerHTML =
+      (d.active + d.idle + d.offline) + "<small>agents</small>";
+
+    bar.data.datasets[0].data = [d.total_tasks, d.done_tasks, d.pending_tasks, 0];
+    bar.update("none");
+
+    const delta = d.log.length - prevLogLen;
+    prevLogLen  = d.log.length;
+    actData.push(Math.max(0, delta));
+    actData.shift();
+    line.data.datasets[0].data = [...actData];
+    line.update("none");
+
+    if (d.log.length) {
+      const el = document.getElementById("activity-log");
+      el.innerHTML = d.log.slice(-20).reverse().map(e =>
+        `<div class="log-entry">
+          <span class="log-time">${e.time}</span>
+          <code class="log-agent">${e.agent}</code>
+          <span class="log-cmd">${e.command}</span>
+        </div>`
+      ).join("");
+    }
+
+    document.getElementById("timeline-update").textContent =
+      "updated " + new Date().toLocaleTimeString();
+  }).catch(() => {});
+}
+
+setInterval(refreshStats, 3000);
+</script>
+{% endblock %}

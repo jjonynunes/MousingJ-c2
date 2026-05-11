@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Listeners{% endblock %}
+{% block page_title %}Listeners{% endblock %}
+
+{% block content %}
+<div class="two-col">
+
+  <div class="card">
+    <div class="card-head">
+      <span>Active Listeners</span>
+      <span class="badge badge-active">1 running</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Name</th><th>Protocol</th><th>Host</th><th>Port</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>default_tcp</strong></td>
+          <td>TCP</td>
+          <td>127.0.0.1</td>
+          <td>8080</td>
+          <td><span class="badge badge-active">active</span></td>
+        </tr>
+        <tr>
+          <td><strong>web_ui</strong></td>
+          <td>HTTP</td>
+          <td>0.0.0.0</td>
+          <td>5000</td>
+          <td><span class="badge badge-active">active</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span>Add Listener</span></div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input type="text" class="form-input" placeholder="my_listener" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Protocol</label>
+      <select class="form-input">
+        <option>TCP</option>
+        <option>HTTP</option>
+        <option>HTTPS</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Bind Host</label>
+        <input type="text" class="form-input" placeholder="0.0.0.0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Port</label>
+        <input type="number" class="form-input" placeholder="4444" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="alert('Hook to your listener start logic.')">Start Listener</button>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+# Security / Keys
+SERVER_PRIVATE_KEY.txt
+AGENT_PUBLIC_KEY.txt
+
+# Databases
+*.db
+*.sqlite
+instance/
+
+# Agent Loot & Uploads
+uploads/
+loot/
+
+# Python Cache
+__pycache__/
+*.pyc

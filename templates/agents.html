@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Agents{% endblock %}
+{% block page_title %}Agents{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <span>All Agents</span>
+    <span class="muted small">{{ agents|length }} registered &nbsp;·&nbsp; right-click a row to interact</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Agent ID</th>
+        <th>Hostname</th>
+        <th>IP Address</th>
+        <th>OS</th>
+        <th>Arch</th>
+        <th>PID</th>
+        <th>Last Check-in</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for aid, a in agents.items() %}
+      <tr class="agent-row"
+          oncontextmenu="showCtxMenu(event,'{{ aid }}')"
+          onclick="location.href='/agent/{{ aid }}'">
+        <td><code>{{ aid }}</code></td>
+        <td><strong>{{ a.hostname }}</strong></td>
+        <td class="muted">{{ a.ip }}</td>
+        <td class="muted">{{ a.os }}</td>
+        <td class="muted">{{ a.arch }}</td>
+        <td class="muted">{{ a.pid }}</td>
+        <td class="muted small">{{ a.checkin }}</td>
+        <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+        <td>
+          <!-- Arrow trigger as fallback for touch / preference -->
+          <button class="row-menu-btn" title="Actions"
+                  onclick="event.stopPropagation(); showCtxMenu(event,'{{ aid }}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-row">No agents registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  setTimeout(() => {
+      location.reload();
+  }, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Payloads{% endblock %}
+{% block page_title %}Payload Generator{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <span>Generate Agent Executable</span>
+    <span class="muted small">Compile your agent.py into a deployable payload</span>
+  </div>
+  <div class="modal-body">
+      <div class="form-row" style="gap: 15px;">
+        <div class="form-group" style="padding: 0;">
+          <label class="form-label">Select Listener</label>
+          <select class="form-input" id="payload-listener">
+            <option value="https://127.0.0.1:5000">web_ui (HTTPS - 127.0.0.1:5000)</option>
+            <option value="http://192.168.1.64:8080">default_tcp (HTTP - 192.168.1.64:8080)</option>
+          </select>
+          <p class="muted small" style="margin-top: 5px;">The agent will automatically use this Listener's IP and Port.</p>
+        </div>
+        
+        <div class="form-group" style="padding: 0;">
+          <label class="form-label">Target OS / Architecture</label>
+          <select class="form-input" id="payload-os">
+            <option value="win">Windows x64</option>
+            <option value="lin">Linux x64</option>
+            <option value="mac">macOS</option>
+          </select>
+        </div>
+        
+        <div class="form-group" style="padding: 0;">
+          <label class="form-label">Output Format</label>
+          <select class="form-input" id="payload-format">
+            <option value="exe">Executable (.exe)</option>
+            <option value="py">Python Script (.py)</option>
+            <option value="dll">Dynamic Library (.dll)</option>
+          </select>
+        </div>
+      </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-primary" onclick="buildPayload()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Build Payload
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function buildPayload() {
+    const listener = document.getElementById("payload-listener").value;
+    const os = document.getElementById("payload-os").value;
+    const format = document.getElementById("payload-format").value;
+    
+    // In the future, this will send a POST request to app.py to run PyInstaller
+    alert(`Compiling ${format.toUpperCase()} for ${os} connecting to ${listener}...\n\n(Backend compiler needs to be linked!)`);
+}
+</script>
+{% endblock %}
