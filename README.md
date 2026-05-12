@@ -97,6 +97,3 @@ You can use the UI buttons on the web dashboard or type commands directly into t
 ## 🔒 Security Notice for Developers
 
 If you are forking or modifying this framework, **never commit your database or private keys to a public repository**. Ensure your `.gitignore` is properly configured to ignore `SERVER_PRIVATE_KEY.txt`, `c2_database.db`, and your `loot/` folders.
-
-
-```
